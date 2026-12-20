@@ -1,0 +1,49 @@
+{
+  "name": "promptguardlocal",
+  "version": "1.0.0",
+  "description": "Zero-dependency offline CLI & CI scanner for hidden AI prompt injections in SKILL.md, .cursorrules, Markdown, DOCX, and PDFs. Built by Waisway.",
+  "type": "module",
+  "bin": {
+    "promptguardlocal": "./bin/promptguardlocal.mjs"
+  },
+  "exports": {
+    ".": "./lib/scanner.mjs"
+  },
+  "scripts": {
+    "test": "node test/cli.test.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "github-action-example.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "prompt-injection",
+    "ai-security",
+    "llm-security",
+    "unicode-smuggling",
+    "skill-md",
+    "cursorrules",
+    "rag-security",
+    "pdf-security",
+    "docx",
+    "sarif",
+    "cli",
+    "offline"
+  ],
+  "author": "Waisway (https://waisway.com)",
+  "homepage": "https://promptguardlocal.waisway.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gwaydust/promptguardlocal-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gwaydust/promptguardlocal-cli/issues"
+  },
+  "license": "MIT"
+}

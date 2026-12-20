@@ -1,0 +1,43 @@
+# Drop into .github/workflows/promptguardlocal.yml
+name: PromptGuardLocal — AI Prompt Injection Gate
+
+on:
+  pull_request:
+    paths:
+      - '**/*.md'
+      - '**/*.cursorrules'
+      - '**/*.mdc'
+      - '**/*.docx'
+      - '**/*.pdf'
+      - 'docs/**'
+      - 'skills/**'
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  prompt-injection-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Scan SKILL.md, .cursorrules, Markdown, DOCX & PDFs offline
+        run: |
+          npx --yes promptguardlocal scan . --fail-on poisoned --sarif > promptguardlocal.sarif || EXIT_CODE=$?
+          npx --yes promptguardlocal scan . --fail-on poisoned
+          exit ${EXIT_CODE:-0}
+
+      - name: Upload SARIF report to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: promptguardlocal.sarif
