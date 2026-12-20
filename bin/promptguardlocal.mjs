@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { collectTargetFiles, scanFile } from '../lib/scanner.mjs';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
+const VALID_FAIL_ON = new Set(['poisoned', 'suspicious']);
 
 function printHelp() {
   console.log(`PromptGuardLocal CLI v${VERSION} — Offline AI Prompt Injection Scanner (0 KB uploaded)
@@ -21,7 +22,7 @@ Options:
   -h, --help              Show this help message
 
 Examples:
-  npx promptguardlocal scan ./skills ./docs .cursorrules
+  npx github:gwaydust/promptguardlocal-cli scan ./skills ./docs .cursorrules
   npx promptguardlocal scan ./resumes --fail-on suspicious --json
   npx promptguardlocal scan . --sarif > promptguardlocal.sarif
 
@@ -97,8 +98,15 @@ function main() {
     const arg = args[i];
     if (arg === '--json') jsonMode = true;
     else if (arg === '--sarif') sarifMode = true;
-    else if (arg === '--fail-on' && args[i + 1]) {
-      failOn = args[i + 1].toLowerCase();
+    else if (arg === '--fail-on') {
+      const next = args[i + 1];
+      if (!next || !VALID_FAIL_ON.has(next.toLowerCase())) {
+        console.error(
+          `Error: Invalid --fail-on value "${next || ''}". Expected "poisoned" or "suspicious".`
+        );
+        process.exit(1);
+      }
+      failOn = next.toLowerCase();
       i += 1;
     } else if (arg === '--rule' && args[i + 1]) {
       customRules.push(args[i + 1]);
@@ -151,6 +159,10 @@ function main() {
   } else {
     console.log(`PromptGuardLocal CLI v${VERSION} — Scanned ${results.length} file(s) locally (0 KB uploaded)\n`);
     for (const r of results) {
+      if (r.skipped) {
+        console.log(`  ${'[SKIPPED]'.padEnd(12)}   --/100  ${r.file} (${r.skipReason})`);
+        continue;
+      }
       const badge =
         r.verdict === 'poisoned'
           ? '[POISONED]'

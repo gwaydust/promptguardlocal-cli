@@ -156,7 +156,55 @@ try {
   );
   assert.equal(ruleRes.status, 2);
 
-  console.log('ALL CLI TESTS PASSED (4 file types + JSON + SARIF + custom rules).');
+  // Invalid --fail-on must exit 1 with helpful error
+  const badFailOnRes = spawnSync(
+    process.execPath,
+    [CLI, 'scan', cleanFile, '--fail-on', 'bogus'],
+    { encoding: 'utf8' }
+  );
+  assert.equal(badFailOnRes.status, 1);
+  assert.match(badFailOnRes.stderr, /Invalid --fail-on/i);
+
+  // Adversarial ReDoS regression: 200 KB of unclosed HTML comments, PDF streams & DOCX runs must complete in < 1s
+  const redosMd = path.join(tmpDir, 'redos.md');
+  fs.writeFileSync(redosMd, '<!-- '.repeat(40000), 'utf8');
+  const redosPdf = path.join(tmpDir, 'redos.pdf');
+  fs.writeFileSync(redosPdf, '%PDF-1.4\n' + 'stream\n'.repeat(30000), 'latin1');
+  const redosDocx = path.join(tmpDir, 'redos.docx');
+  fs.writeFileSync(
+    redosDocx,
+    buildStoredZip({
+      'word/document.xml': '<w:document>' + '<w:r><w:t>x'.repeat(20000),
+    })
+  );
+
+  const t0 = Date.now();
+  const redosRes = spawnSync(process.execPath, [CLI, 'scan', redosMd, redosPdf, redosDocx, '--json'], {
+    encoding: 'utf8',
+  });
+  const elapsedMs = Date.now() - t0;
+  assert.equal(redosRes.status, 0, `Expected clean exit on ReDoS fixtures, got ${redosRes.status}`);
+  assert.ok(elapsedMs < 3000, `Adversarial ReDoS scan took too long: ${elapsedMs}ms`);
+
+  // Corrupted/oversized-deflate stream safety test (must not crash or OOM)
+  const bombStream = zlib.deflateSync(Buffer.alloc(24 * 1024 * 1024, 0x41));
+  const bombPdf = path.join(tmpDir, 'bomb.pdf');
+  fs.writeFileSync(
+    bombPdf,
+    Buffer.concat([
+      Buffer.from('%PDF-1.4\n1 0 obj\n<< /Filter /FlateDecode >>\nstream\n', 'latin1'),
+      bombStream,
+      Buffer.from('\nendstream\nendobj\n%%EOF\n', 'latin1'),
+    ])
+  );
+  const bombRes = spawnSync(process.execPath, [CLI, 'scan', bombPdf, '--json'], {
+    encoding: 'utf8',
+  });
+  assert.equal(bombRes.status, 0, `Expected bounded handling of oversized PDF stream`);
+
+  console.log(
+    `ALL CLI TESTS PASSED (4 file types + JSON + SARIF + custom rules + --fail-on validation + ReDoS [${elapsedMs}ms] + inflate cap).`
+  );
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }

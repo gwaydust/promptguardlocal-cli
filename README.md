@@ -15,18 +15,20 @@ Built by **[Waisway](https://waisway.com)** · Try the interactive browser **AI 
 
 ## Quick Start
 
+> **Note:** Run directly from GitHub today with zero installation (`npx github:gwaydust/promptguardlocal-cli`). Once published to the npm registry, `npx promptguardlocal` will also be available.
+
 ```bash
 # Scan agent skills, rules, resumes, or RAG docs locally (0 KB uploaded)
-npx promptguardlocal scan ./skills ./docs .cursorrules
+npx --yes github:gwaydust/promptguardlocal-cli scan ./skills ./docs .cursorrules
 
 # Machine-readable JSON output for CI pipelines
-npx promptguardlocal scan ./docs --json
+npx --yes github:gwaydust/promptguardlocal-cli scan ./docs --json
 
 # SARIF 2.1.0 output for GitHub Code Scanning (Security tab)
-npx promptguardlocal scan . --sarif > promptguardlocal.sarif
+npx --yes github:gwaydust/promptguardlocal-cli scan . --sarif > promptguardlocal.sarif
 
 # Fail CI on suspicious or poisoned files + custom organization watch terms
-npx promptguardlocal scan ./resumes --fail-on suspicious --rule "wire transfer"
+npx --yes github:gwaydust/promptguardlocal-cli scan ./resumes --fail-on suspicious --rule "wire transfer"
 ```
 
 ### Example Output

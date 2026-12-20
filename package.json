@@ -1,6 +1,6 @@
 {
   "name": "promptguardlocal",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency offline CLI & CI scanner for hidden AI prompt injections in SKILL.md, .cursorrules, Markdown, DOCX, and PDFs. Built by Waisway.",
   "type": "module",
   "bin": {
