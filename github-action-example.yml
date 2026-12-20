@@ -32,8 +32,8 @@ jobs:
 
       - name: Scan SKILL.md, .cursorrules, Markdown, DOCX & PDFs offline
         run: |
-          npx --yes github:gwaydust/promptguardlocal-cli scan . --fail-on poisoned --sarif > promptguardlocal.sarif || EXIT_CODE=$?
-          npx --yes github:gwaydust/promptguardlocal-cli scan . --fail-on poisoned
+          npx --yes promptguardlocal scan . --fail-on poisoned --sarif > promptguardlocal.sarif || EXIT_CODE=$?
+          npx --yes promptguardlocal scan . --fail-on poisoned
           exit ${EXIT_CODE:-0}
 
       - name: Upload SARIF report to GitHub Code Scanning
