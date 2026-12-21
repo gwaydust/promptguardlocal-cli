@@ -79,9 +79,11 @@ Drop [`github-action-example.yml`](./github-action-example.yml) into `.github/wo
 
 ---
 
-## Offline MCP Server (Claude Code, Cursor, Windsurf, Antigravity)
+## Offline MCP Server (Claude, Cursor, Windsurf, OMP, OpenCode, Pi & Orca)
 
-Run PromptGuardLocal as a **100% offline, zero-dependency `stdio` Model Context Protocol (MCP) server** so your AI coding agent can inspect untrusted files or text locally before trusting them (**0 KB uploaded**):
+Run PromptGuardLocal as a **100% offline, zero-dependency `stdio` Model Context Protocol (MCP) server** so your AI coding agent can inspect untrusted files or text locally before trusting them (**0 KB uploaded**). Supports both newline-delimited JSON and `Content-Length` framing.
+
+### Claude Code / Claude Desktop / Cursor / Windsurf / Antigravity
 
 ```json
 {
@@ -93,6 +95,72 @@ Run PromptGuardLocal as a **100% offline, zero-dependency `stdio` Model Context 
   }
 }
 ```
+
+### OMP (`oh-my-pi`)
+
+Add to `~/.omp/agent/mcp.json` (global) or `.omp/mcp.json` (project-level), inside `"mcpServers"`:
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/src/config/mcp-schema.json",
+  "mcpServers": {
+    "promptguardlocal": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "promptguardlocal", "mcp"]
+    }
+  }
+}
+```
+
+*(You can also run `/mcp add` inside an active `omp` session.)*
+
+### OpenCode
+
+Add to `~/.config/opencode/opencode.json` (global) or `opencode.json` (project root):
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "promptguardlocal": {
+        "type": "local",
+        "command": ["npx", "-y", "promptguardlocal", "mcp"]
+      }
+    }
+  }
+}
+```
+
+Or add it from the terminal:
+
+```bash
+opencode mcp add promptguardlocal -- npx -y promptguardlocal mcp
+```
+
+### Pi (`pi` coding agent)
+
+Pi keeps MCP modular via an adapter extension (e.g. `pi-mcp-adapter` or `pi-mcp-extension`). Once an MCP adapter is installed, add the server to `~/.pi/agent/mcp.json` (global) or `.pi/mcp.json` (project-level):
+
+```json
+{
+  "mcpServers": {
+    "promptguardlocal": {
+      "command": "npx",
+      "args": ["-y", "promptguardlocal", "mcp"]
+    }
+  }
+}
+```
+
+Then run `/reload` (and inspect active connections with `/mcp`) inside Pi.
+
+### Orca
+
+Add it as a local **stdio** server in Orca's MCP settings (`command`: `npx`, `args`: `["-y", "promptguardlocal", "mcp"]`), then verify with `orca mcp list`.
+
+> **Windows tip:** If any GUI MCP client fails to spawn `npx` directly, wrap it with `cmd /c`: `"command": "cmd"`, `"args": ["/c", "npx", "-y", "promptguardlocal", "mcp"]` (or `["cmd", "/c", "npx", "-y", "promptguardlocal", "mcp"]` for OpenCode).
 
 ### Exposed Read-Only MCP Tools
 - **`scan_text`** — Scan pasted Markdown, PR comments, scraped web content, or `SKILL.md` text for `U+E0000` Unicode tags, BiDi overrides, HTML/CSS hidden blocks, Base64/Hex blobs, and prompt-injection directives.
