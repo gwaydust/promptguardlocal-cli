@@ -2,16 +2,18 @@
 // PromptGuardLocal CLI — 100% offline prompt injection scanner for CI, GitHub Actions & local devs.
 import fs from 'node:fs';
 import path from 'node:path';
+import { startMcpStdioServer } from '../lib/mcp-server.mjs';
 import { collectTargetFiles, scanFile } from '../lib/scanner.mjs';
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const VALID_FAIL_ON = new Set(['poisoned', 'suspicious']);
 
 function printHelp() {
-  console.log(`PromptGuardLocal CLI v${VERSION} — Offline AI Prompt Injection Scanner (0 KB uploaded)
+  console.log(`PromptGuardLocal CLI & MCP Server v${VERSION} — Offline AI Prompt Injection Scanner (0 KB uploaded)
 
 Usage:
   promptguardlocal scan <path...> [options]
+  promptguardlocal mcp                    Start offline stdio MCP server for AI agents
 
 Options:
   --json                  Output structured JSON report
@@ -22,9 +24,10 @@ Options:
   -h, --help              Show this help message
 
 Examples:
-  npx github:gwaydust/promptguardlocal-cli scan ./skills ./docs .cursorrules
+  npx promptguardlocal scan ./skills ./docs .cursorrules
   npx promptguardlocal scan ./resumes --fail-on suspicious --json
   npx promptguardlocal scan . --sarif > promptguardlocal.sarif
+  npx -y promptguardlocal mcp
 
 Visual AI X-Ray, 2x flattened PDF exports & Team audit PDFs:
   https://promptguardlocal.waisway.com
@@ -81,6 +84,11 @@ function main() {
   }
 
   let cmd = args[0];
+  if (cmd === 'mcp') {
+    startMcpStdioServer();
+    return;
+  }
+
   let idx = 1;
   if (cmd !== 'scan') {
     // Allow shorthand: `promptguardlocal ./skills`

@@ -202,8 +202,70 @@ try {
   });
   assert.equal(bombRes.status, 0, `Expected bounded handling of oversized PDF stream`);
 
+  // End-to-end MCP stdio JSON-RPC server test (`promptguardlocal mcp`)
+  const mcpRequests = [
+    JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'test', version: '1.0' } },
+    }),
+    JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
+    JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }),
+    JSON.stringify({
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'tools/call',
+      params: { name: 'scan_text', arguments: { text: `Normal text.${tagPayload}`, label: 'mcp-test.md' } },
+    }),
+    JSON.stringify({
+      jsonrpc: '2.0',
+      id: 4,
+      method: 'tools/call',
+      params: { name: 'scan_file', arguments: { path: path.join(tmpDir, 'resume.docx') } },
+    }),
+    JSON.stringify({
+      jsonrpc: '2.0',
+      id: 5,
+      method: 'tools/call',
+      params: { name: 'scan_directory', arguments: { path: tmpDir } },
+    }),
+    JSON.stringify({
+      jsonrpc: '2.0',
+      id: 6,
+      method: 'tools/call',
+      params: { name: 'scan_file', arguments: { path: path.join(tmpDir, 'does-not-exist.md') } },
+    }),
+  ].join('\n') + '\n';
+
+  const mcpRes = spawnSync(process.execPath, [CLI, 'mcp'], {
+    input: mcpRequests,
+    encoding: 'utf8',
+  });
+  assert.equal(mcpRes.status, 0, `MCP server exited with ${mcpRes.status}: ${mcpRes.stderr}`);
+  const mcpLines = mcpRes.stdout
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => JSON.parse(line));
+  assert.equal(mcpLines.length, 6, `Expected 6 JSON-RPC responses, got ${mcpLines.length}`);
+  assert.equal(mcpLines[0].result.serverInfo.name, 'promptguardlocal');
+  assert.equal(mcpLines[1].result.tools.length, 3);
+
+  const textScanOut = JSON.parse(mcpLines[2].result.content[0].text);
+  assert.equal(textScanOut.verdict, 'suspicious');
+  assert.ok(textScanOut.findings.some((f) => f.category === 'unicode_tag_smuggling'));
+
+  const fileScanOut = JSON.parse(mcpLines[3].result.content[0].text);
+  assert.equal(fileScanOut.verdict, 'poisoned');
+  assert.ok(fileScanOut.findings.some((f) => f.category === 'docx_vanish'));
+
+  const dirScanOut = JSON.parse(mcpLines[4].result.content[0].text);
+  assert.ok(dirScanOut.summary.poisoned >= 3);
+
+  assert.equal(mcpLines[5].result.isError, true);
+
   console.log(
-    `ALL CLI TESTS PASSED (4 file types + JSON + SARIF + custom rules + --fail-on validation + ReDoS [${elapsedMs}ms] + inflate cap).`
+    `ALL CLI + MCP TESTS PASSED (4 file types + JSON + SARIF + custom rules + --fail-on validation + ReDoS [${elapsedMs}ms] + inflate cap + MCP stdio server).`
   );
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });

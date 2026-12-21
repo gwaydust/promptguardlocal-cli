@@ -77,6 +77,28 @@ The free CLI catches text, XML, Unicode, Base64, and PDF stream attacks in CI. F
 
 Drop [`github-action-example.yml`](./github-action-example.yml) into `.github/workflows/promptguardlocal.yml` to automatically gate pull requests touching `SKILL.md`, `.cursorrules`, Markdown, DOCX, or PDF files and upload SARIF alerts to your repository's **Security → Code scanning** tab.
 
+---
+
+## Offline MCP Server (Claude Code, Cursor, Windsurf, Antigravity)
+
+Run PromptGuardLocal as a **100% offline, zero-dependency `stdio` Model Context Protocol (MCP) server** so your AI coding agent can inspect untrusted files or text locally before trusting them (**0 KB uploaded**):
+
+```json
+{
+  "mcpServers": {
+    "promptguardlocal": {
+      "command": "npx",
+      "args": ["-y", "promptguardlocal", "mcp"]
+    }
+  }
+}
+```
+
+### Exposed Read-Only MCP Tools
+- **`scan_text`** — Scan pasted Markdown, PR comments, scraped web content, or `SKILL.md` text for `U+E0000` Unicode tags, BiDi overrides, HTML/CSS hidden blocks, Base64/Hex blobs, and prompt-injection directives.
+- **`scan_file`** — Inspect a local PDF, Word `.docx`, `SKILL.md`, `.cursorrules`, or Markdown file offline.
+- **`scan_directory`** — Audit an entire local folder (e.g. `./skills`, `./docs`, `./resumes`) and return flagged files + risk scores.
+
 ## Exit Codes
 
 - `0` — Clean (below `--fail-on` threshold)

@@ -1,13 +1,15 @@
 {
   "name": "promptguardlocal",
-  "version": "1.0.1",
-  "description": "Zero-dependency offline CLI & CI scanner for hidden AI prompt injections in SKILL.md, .cursorrules, Markdown, DOCX, and PDFs. Built by Waisway.",
+  "version": "1.1.0",
+  "description": "Zero-dependency offline CLI & MCP server for hidden AI prompt injections in SKILL.md, .cursorrules, Markdown, DOCX, and PDFs. Built by Waisway.",
   "type": "module",
   "bin": {
-    "promptguardlocal": "./bin/promptguardlocal.mjs"
+    "promptguardlocal": "bin/promptguardlocal.mjs",
+    "promptguardlocal-mcp": "bin/promptguardlocal-mcp.mjs"
   },
   "exports": {
-    ".": "./lib/scanner.mjs"
+    ".": "./lib/scanner.mjs",
+    "./mcp": "./lib/mcp-server.mjs"
   },
   "scripts": {
     "test": "node test/cli.test.mjs"
@@ -34,13 +36,16 @@
     "docx",
     "sarif",
     "cli",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
     "offline"
   ],
   "author": "Waisway (https://waisway.com)",
   "homepage": "https://promptguardlocal.waisway.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/gwaydust/promptguardlocal-cli.git"
+    "url": "git+https://github.com/gwaydust/promptguardlocal-cli.git"
   },
   "bugs": {
     "url": "https://github.com/gwaydust/promptguardlocal-cli/issues"
