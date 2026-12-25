@@ -1,6 +1,6 @@
 {
   "name": "promptguardlocal",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "mcpName": "io.github.gwaydust/promptguardlocal",
   "description": "Zero-dependency offline CLI & MCP server for hidden AI prompt injections in SKILL.md, .cursorrules, Markdown, DOCX, and PDFs. Built by Waisway.",
   "type": "module",

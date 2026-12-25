@@ -5,7 +5,7 @@ import path from 'node:path';
 import { startMcpStdioServer } from '../lib/mcp-server.mjs';
 import { collectTargetFiles, scanFile } from '../lib/scanner.mjs';
 
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const VALID_FAIL_ON = new Set(['poisoned', 'suspicious']);
 
 function printHelp() {
