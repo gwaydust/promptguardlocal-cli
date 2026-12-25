@@ -24,12 +24,14 @@ Options:
   -h, --help              Show this help message
 
 Examples:
-  npx promptguardlocal scan ./skills ./docs .cursorrules
-  npx promptguardlocal scan ./resumes --fail-on suspicious --json
-  npx promptguardlocal scan . --sarif > promptguardlocal.sarif
+  npx -y promptguardlocal scan ~/.claude/skills ~/.agents/skills .cursorrules CLAUDE.md AGENTS.md --fail-on suspicious
+  npx -y promptguardlocal scan ./resumes --fail-on suspicious --json
+  npx -y promptguardlocal scan . --sarif > promptguardlocal.sarif
   npx -y promptguardlocal mcp
 
-Visual AI X-Ray, 2x flattened PDF exports & Team audit PDFs:
+MCP tools (read-only over stdio): scan_text, scan_file, scan_directory
+
+Visual browser AI X-Ray, clean 2x flattened PDFs & SHA-256 audit reports (100% browser-local, 0 KB uploaded):
   https://promptguardlocal.waisway.com
 `);
 }
@@ -188,7 +190,7 @@ function main() {
     );
     if (poisonedCount > 0 || suspiciousCount > 0) {
       console.log(
-        'Inspect visually in AI X-Ray mode or export clean PDFs/audit reports: https://promptguardlocal.waisway.com'
+        'Browser AI X-Ray & clean 2x flattened PDF / SHA-256 audit exports (100% browser-local, 0 KB uploaded): https://promptguardlocal.waisway.com'
       );
     }
   }
