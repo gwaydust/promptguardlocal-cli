@@ -5,6 +5,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F2942.svg)](./LICENSE)
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-10b981.svg)](https://nodejs.org)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-38bdf8.svg)](./package.json)
+[![Glama MCP Server](https://glama.ai/mcp/servers/gwaydust/promptguardlocal-cli/badges/score.svg)](https://glama.ai/mcp/servers/gwaydust/promptguardlocal-cli)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/gwaydust/promptguardlocal-cli)
 
 **Zero-dependency, 100% offline CLI, GitHub Action & `stdio` MCP server** that detects hidden AI prompt injections in `SKILL.md`, `.cursorrules`, `CLAUDE.md`, `AGENTS.md`, Markdown, HTML, Word `.docx` resumes, and `.pdf` files — with **0 KB uploaded** to any server.
 
@@ -171,6 +173,18 @@ With an MCP adapter extension installed (e.g. `pi-mcp-adapter` or `pi-mcp-extens
 ```
 
 > **Windows tip:** If a GUI MCP client fails to spawn `npx` directly, wrap it with `cmd /c`: `"command": "cmd"`, `"args": ["/c", "npx", "-y", "promptguardlocal", "mcp"]` (or `["cmd", "/c", "npx", "-y", "promptguardlocal", "mcp"]` for OpenCode).
+
+---
+
+## Directory Listings & Glama MCP Server
+
+[![PromptGuardLocal MCP server](https://glama.ai/mcp/servers/gwaydust/promptguardlocal-cli/badges/card.svg)](https://glama.ai/mcp/servers/gwaydust/promptguardlocal-cli)
+
+View the [Glama MCP server listing](https://glama.ai/mcp/servers/gwaydust/promptguardlocal-cli) to browse the server's tools (`scan_text`, `scan_file`, `scan_directory`), check its quality score, or test it online with [MCP Inspector](https://glama.ai/mcp/inspector).
+
+- **Glama:** [glama.ai/mcp/servers/gwaydust/promptguardlocal-cli](https://glama.ai/mcp/servers/gwaydust/promptguardlocal-cli)
+- **mcpservers.org:** [mcpservers.org/servers/gwaydust/promptguardlocal-cli](https://mcpservers.org/servers/gwaydust/promptguardlocal-cli)
+- **Official MCP Registry:** `io.github.gwaydust/promptguardlocal` ([registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io))
 
 ---
 
