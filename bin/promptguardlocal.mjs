@@ -3,9 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { startMcpStdioServer } from '../lib/mcp-server.mjs';
-import { collectTargetFiles, scanFile } from '../lib/scanner.mjs';
+import { collectTargetFiles, computeBatchPreflight, scanFile } from '../lib/scanner.mjs';
 
-const VERSION = '1.1.1';
+const VERSION = '1.1.2';
 const VALID_FAIL_ON = new Set(['poisoned', 'suspicious']);
 
 function printHelp() {
@@ -139,11 +139,12 @@ function main() {
 
   const baseDir = process.cwd();
   const files = collectTargetFiles(targets.map((t) => path.resolve(t)));
-  const results = files.map((fp) => scanFile(fp, { baseDir, customRules }));
+  const results = files.map((fp) => scanFile(fp, { baseDir, customRules, failOn }));
 
   const poisonedCount = results.filter((r) => r.verdict === 'poisoned').length;
   const suspiciousCount = results.filter((r) => r.verdict === 'suspicious').length;
   const cleanCount = results.filter((r) => r.verdict === 'clean').length;
+  const preflight = computeBatchPreflight(results, { failOn });
 
   if (sarifMode) {
     console.log(JSON.stringify(buildSarif(results), null, 2));
@@ -154,6 +155,7 @@ function main() {
           tool: 'PromptGuardLocal CLI',
           version: VERSION,
           url: 'https://promptguardlocal.waisway.com',
+          preflight,
           summary: {
             scanned: results.length,
             poisoned: poisonedCount,
@@ -195,9 +197,7 @@ function main() {
     }
   }
 
-  const shouldFail =
-    failOn === 'suspicious' ? poisonedCount > 0 || suspiciousCount > 0 : poisonedCount > 0;
-  process.exit(shouldFail ? 2 : 0);
+  process.exit(preflight.exitCode);
 }
 
 main();
