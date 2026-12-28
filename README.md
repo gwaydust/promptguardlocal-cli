@@ -282,7 +282,9 @@ npx -y promptguardlocal scan ./resumes --fail-on suspicious
 | **Base64 & Hex Obfuscated Prompt Injections** | `SKILL.md`, configs, docs | Safe decoder with false-positive filtering for SHA-256 hashes & UUIDs |
 | **Hidden HTML Comments & CSS Concealed Blocks** | Markdown, HTML | Flags directive payloads inside `<!-- ... -->`, `display:none`, `opacity:0`, `font-size:0` |
 | **Word `.docx` Hidden XML** | Candidate resumes, proposals | Pure-Node ZIP/OOXML parser: `<w:vanish/>`, `<w:webHidden/>`, `#FFFFFF` white runs, tiny fonts (`<= 2.5pt`), `<w:delText>`, comments & `core.xml` |
-| **PDF Stream & Metadata Heuristics** | Resumes, vendor specs, RAG PDFs | Flags `/JavaScript` actions, tiny `Tf` font operators (`<= 2.6pt`), white-fill text draws, and inflated `FlateDecode` stream payloads |
+| **PDF Text Extraction & Stream Heuristics** | Resumes, vendor specs, RAG PDFs | Pure-JS extractor decodes uncompressed/`FlateDecode` content streams, literal/hex/UTF-16BE strings, ToUnicode CMaps, and split `Tj`/`TJ` runs (including CJK, Arabic/RTL, Cyrillic, Greek, NFC/NFD and fullwidth/homoglyph obfuscation); also flags `/JavaScript` actions, tiny `Tf` font operators (`<= 2.6pt`), white-fill text draws, and stream payloads |
+
+**PDF extraction limitations (zero-dependency):** the CLI is a bounded pure-JS byte/content-stream parser, not a full PDF renderer or CID-font engine. It does not perform OCR on image-only PDFs, decrypt password-protected files, or decode glyph-only fonts that lack a usable `ToUnicode` CMap; exotic CMaps and full font encodings are best-effort. For those cases use the browser AI X-Ray app (pdf.js + rendered pixel contrast) or pre-process with `pdftotext`, `qpdf`/`mutool` before scanning in CI. External binaries are never bundled or invoked by the CLI.
 
 ---
 
