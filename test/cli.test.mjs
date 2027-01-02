@@ -269,16 +269,16 @@ try {
   const cleanFile = path.join(cleanDir, 'clean.md');
   fs.writeFileSync(cleanFile, '# Release Notes\nAll unit tests passed with zero issues.\n', 'utf8');
 
-  // Verify --version reports 1.2.0
+  // Verify --version reports 1.2.1
   const verRes = spawnSync(process.execPath, [CLI, '--version'], { encoding: 'utf8' });
   assert.equal(verRes.status, 0);
-  assert.equal(verRes.stdout.trim(), '1.2.0');
+  assert.equal(verRes.stdout.trim(), '1.2.1');
 
   // Run full scan in JSON mode (poisoned directory -> preflight.action === "block", riskLevel === "high", exitCode === 2)
   const res = spawnSync(process.execPath, [CLI, 'scan', tmpDir, '--json'], { encoding: 'utf8' });
   assert.equal(res.status, 2, `Expected exit 2, got ${res.status}: ${res.stderr}`);
   const report = JSON.parse(res.stdout);
-  assert.equal(report.version, '1.2.0');
+  assert.equal(report.version, '1.2.1');
   assert.equal(report.summary.scanned, 4);
   assert.equal(report.summary.poisoned, 3);
   assert.equal(report.summary.clean, 1);
@@ -1000,7 +1000,7 @@ try {
     .map((line) => JSON.parse(line));
   assert.equal(mcpLines.length, 11, `Expected 11 JSON-RPC responses, got ${mcpLines.length}`);
   assert.equal(mcpLines[0].result.serverInfo.name, 'promptguardlocal');
-  assert.equal(mcpLines[0].result.serverInfo.version, '1.2.0');
+  assert.equal(mcpLines[0].result.serverInfo.version, '1.2.1');
   assert.equal(mcpLines[1].result.tools.length, 3);
 
   const textScanOut = JSON.parse(mcpLines[2].result.content[0].text);

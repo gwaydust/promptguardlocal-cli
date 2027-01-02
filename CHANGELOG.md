@@ -2,6 +2,14 @@
 
 All notable changes to `promptguardlocal` (CLI & Offline MCP Server) are documented here.
 
+## [1.2.1] - 2027-01-02
+
+### Fixed
+- **PDF Binary Font Stream False Positives (`zero_width_bidi`):** Skipped binary PDF resource streams (`/Length1`, `/Length2`, `/Length3`, `/FontFile2`, `/Subtype /Image|Type1C|CIDFontType0C|OpenType`, `/Type /XRef`, and TrueType/OpenType/TTC font headers) and stripped raw non-ASCII stream bytes from `latin1` zero-width heuristics so raw `0xAD` font bytes in Google Docs/Chromium/Skia PDFs are never flagged as `U+00AD` (`zero_width_bidi`), while `extractPdfDetails()` continues to extract and scan real PDF text strings.
+
+### Added
+- **Regression Fixtures:** Added Hari Haran `test-strings.json` (10 SHA-256 verified Unicode/flag/ZWNJ/ZWJ cases) and 8 `gd-*.pdf` fixtures plus binary-font `0xAD` vs real `U+00AD` smuggling regression tests.
+
 ## [1.2.0] - 2026-12-31
 
 ### Added

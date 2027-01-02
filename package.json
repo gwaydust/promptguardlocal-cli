@@ -1,6 +1,6 @@
 {
   "name": "promptguardlocal",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "mcpName": "io.github.gwaydust/promptguardlocal",
   "description": "Offline PDF, DOCX, SKILL.md & .cursorrules prompt-injection scanner (0 KB uploaded, zero deps) — CLI, SARIF & stdio MCP server by Waisway.",
   "type": "module",
